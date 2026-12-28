@@ -12,5 +12,6 @@ void stopwatch_test() {
 	std::cout << timer.microseconds() << "\n";
 	std::cout << timer.milliseconds() << "\n";
 	std::cout << timer.seconds() << "\n";
+	std::cout << timer.minutes() << "\n";
 	std::cout << "\n################# stopwatch Test #################" << "\n";
 }
