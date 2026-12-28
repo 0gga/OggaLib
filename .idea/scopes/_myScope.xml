@@ -1,3 +1,0 @@
-<component name="DependencyValidationManager">
-  <scope name=".myScope" pattern="file:src/*||file:include/*||file:*.cpp||file:*.c||file:*.hpp||file:*.h||file:*.tpp||file:*CMakeLists*||file:*.md||file:*.json" />
-</component>

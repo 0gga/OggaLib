@@ -1,22 +1,21 @@
 ﻿cmake_minimum_required(VERSION 3.27)
-project(ogga LANGUAGES C CXX)
-set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+project(OggaLib VERSION 1.0.0 LANGUAGES C CXX)
 
 include(GNUInstallDirs)
+include(CMakePackageConfigHelpers)
 
-# Set C++ standard
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# Development options
-option(OGGA_BUILD_TESTS "Build OggaLib tests" ${PROJECT_IS_TOP_LEVEL})
+option(OGGA_BUILD_TESTS "Build tests" ${PROJECT_IS_TOP_LEVEL})
 option(OGGA_DEV "Enable development-only tests" OFF)
 
-# Find dependencies
 find_package(Threads REQUIRED)
 
-# Collect library sources
+# Library sources
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS
 		src/*.hpp
 		src/*.h
@@ -25,11 +24,12 @@ file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS
 		src/*.tpp
 )
 
-# Define library
+# Library target
 add_library(ogga STATIC ${SOURCES})
 
 set_target_properties(ogga PROPERTIES
 		OUTPUT_NAME "OggaLib"
+		EXPORT_NAME "OggaLib"
 )
 
 target_compile_features(ogga PUBLIC cxx_std_23)
@@ -41,7 +41,7 @@ target_include_directories(ogga PUBLIC
 
 target_link_libraries(ogga PUBLIC Threads::Threads)
 
-# Development targets
+# Development tests
 if(OGGA_BUILD_TESTS)
 
 	file(GLOB_RECURSE TEST_SOURCES CONFIGURE_DEPENDS
@@ -60,7 +60,6 @@ if(OGGA_BUILD_TESTS)
 	)
 
 	if(OGGA_DEV)
-		message(STATUS "Building with OGGA_DEV enabled")
 		target_compile_definitions(ogga_tests PRIVATE OGGA_DEV=1)
 	else()
 		set_target_properties(ogga_tests PROPERTIES
@@ -70,13 +69,33 @@ if(OGGA_BUILD_TESTS)
 
 endif()
 
-# Install compiled library
+# Install library
 install(TARGETS ogga
+		EXPORT OggaLibTargets
 		ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
 )
 
-# Install public headers
+# Install headers
 install(
 		DIRECTORY include/
 		DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+)
+
+# Export imported target
+install(
+		EXPORT OggaLibTargets
+		FILE OggaLibTargets.cmake
+		DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/OggaLib
+)
+
+# Generate package configuration
+configure_package_config_file(
+		"${CMAKE_CURRENT_SOURCE_DIR}/cmake/OggaLibConfig.cmake.in"
+		"${CMAKE_CURRENT_BINARY_DIR}/OggaLibConfig.cmake"
+		INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/OggaLib
+)
+
+install(
+		FILES "${CMAKE_CURRENT_BINARY_DIR}/OggaLibConfig.cmake"
+		DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/OggaLib
 )
